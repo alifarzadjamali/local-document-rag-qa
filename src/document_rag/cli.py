@@ -3,16 +3,14 @@
 from __future__ import annotations
 
 import argparse
-import os
 from collections.abc import Sequence
 from pathlib import Path
-
-from groq import APIError
 
 from document_rag.agentic_rag import AgenticRAGPipeline
 from document_rag.config import Settings
 from document_rag.document_loader import find_pdfs, load_and_split
-from document_rag.rag import RAGPipeline, create_llm
+from document_rag.llm import LLMConfigError, create_llm
+from document_rag.rag import RAGPipeline
 from document_rag.vector_store import (
     StoreRetriever,
     VectorStore,
@@ -40,7 +38,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     ask.add_argument("--top-k", type=int, help="Number of chunks to retrieve.")
 
-    search = subparsers.add_parser("search", help="Show retrieved passages without a Groq key.")
+    search = subparsers.add_parser("search", help="Show retrieved passages without an LLM.")
     search.add_argument("question", nargs="+", help="Search terms or a question.")
     search.add_argument("--top-k", type=int, help="Number of chunks to show.")
     return parser
@@ -90,9 +88,6 @@ def main(argv: Sequence[str] | None = None) -> int:
                 print(pdf.relative_to(document_dir).as_posix())
         return 0
 
-    if args.command == "ask" and not os.getenv("GROQ_API_KEY"):
-        raise SystemExit("GROQ_API_KEY is missing. Copy .env.example to .env and add your key.")
-
     top_k = settings.top_k if args.top_k is None else args.top_k
     if top_k < 1:
         raise SystemExit("--top-k must be at least 1")
@@ -113,12 +108,17 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(f"\n[{number}] {label}\n{document.page_content.strip()}")
         return 0
 
-    llm = create_llm(settings.groq_model)
+    try:
+        llm = create_llm(
+            settings.llm_provider, settings.llm_model, base_url=settings.ollama_base_url
+        )
+    except LLMConfigError as error:
+        raise SystemExit(str(error)) from None
     pipeline = AgenticRAGPipeline(retriever, llm) if args.agentic else RAGPipeline(retriever, llm)
     try:
         result = pipeline.ask(question)
-    except APIError as error:
-        raise SystemExit(f"Groq request failed: {error}") from None
+    except Exception as error:  # provider SDKs raise their own connection and API errors
+        raise SystemExit(f"{settings.llm_provider} request failed: {error}") from None
 
     print(f"\n{result.text}")
     if result.sources:

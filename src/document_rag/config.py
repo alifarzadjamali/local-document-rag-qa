@@ -18,10 +18,17 @@ class Settings:
     collection_name: str = "documents"
     vector_backend: str = "chroma"
     embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
+    llm_provider: str = "ollama"
+    ollama_model: str = "llama3.1:8b-instruct-q8_0"
+    ollama_base_url: str = "http://127.0.0.1:11434"
     groq_model: str = "openai/gpt-oss-20b"
     chunk_size: int = 1_000
     chunk_overlap: int = 200
     top_k: int = 4
+
+    @property
+    def llm_model(self) -> str:
+        return self.groq_model if self.llm_provider == "groq" else self.ollama_model
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -32,6 +39,9 @@ class Settings:
             collection_name=os.getenv("CHROMA_COLLECTION", "documents"),
             vector_backend=os.getenv("VECTOR_BACKEND", "chroma").lower(),
             embedding_model=os.getenv("EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2"),
+            llm_provider=os.getenv("LLM_PROVIDER", "ollama").lower(),
+            ollama_model=os.getenv("OLLAMA_MODEL", "llama3.1:8b-instruct-q8_0"),
+            ollama_base_url=os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434"),
             groq_model=os.getenv("GROQ_MODEL", "openai/gpt-oss-20b"),
             chunk_size=int(os.getenv("CHUNK_SIZE", "1000")),
             chunk_overlap=int(os.getenv("CHUNK_OVERLAP", "200")),
