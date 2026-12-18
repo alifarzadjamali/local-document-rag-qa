@@ -6,9 +6,9 @@ import argparse
 from collections.abc import Sequence
 from pathlib import Path
 
-from document_rag.agentic_rag import AgenticRAGPipeline
 from document_rag.config import Settings
 from document_rag.document_loader import find_pdfs, load_and_split
+from document_rag.graph import GraphConfig, ask, build_graph, open_checkpointer
 from document_rag.llm import LLMConfigError, create_llm
 from document_rag.rag import RAGPipeline
 from document_rag.vector_store import (
@@ -34,8 +34,15 @@ def build_parser() -> argparse.ArgumentParser:
     ask = subparsers.add_parser("ask", help="Ask a question about the indexed PDFs.")
     ask.add_argument("question", nargs="+", help="The question to ask.")
     ask.add_argument(
-        "--agentic", action="store_true", help="Grade retrieval and retry once if needed."
+        "--agentic",
+        action="store_true",
+        help="Run the LangGraph agent: grade, rewrite and retry, then check grounding.",
     )
+    ask.add_argument(
+        "--thread",
+        help="Conversation ID for the agent. Turns with the same ID share memory.",
+    )
+    ask.add_argument("--trace", action="store_true", help="Print the agent's decision variables.")
     ask.add_argument("--top-k", type=int, help="Number of chunks to retrieve.")
 
     search = subparsers.add_parser("search", help="Show retrieved passages without an LLM.")
@@ -88,6 +95,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                 print(pdf.relative_to(document_dir).as_posix())
         return 0
 
+    if args.command == "ask" and args.thread and not args.agentic:
+        raise SystemExit("--thread needs --agentic: only the agent keeps conversation memory.")
+
     top_k = settings.top_k if args.top_k is None else args.top_k
     if top_k < 1:
         raise SystemExit("--top-k must be at least 1")
@@ -114,9 +124,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
     except LLMConfigError as error:
         raise SystemExit(str(error)) from None
-    pipeline = AgenticRAGPipeline(retriever, llm) if args.agentic else RAGPipeline(retriever, llm)
     try:
-        result = pipeline.ask(question)
+        if args.agentic:
+            return _ask_agent(args, settings, llm, store, question, top_k)
+        result = RAGPipeline(retriever, llm).ask(question)
     except Exception as error:  # provider SDKs raise their own connection and API errors
         raise SystemExit(f"{settings.llm_provider} request failed: {error}") from None
 
@@ -125,8 +136,30 @@ def main(argv: Sequence[str] | None = None) -> int:
         print("\nSources:")
         for source in result.sources:
             print(f"- {source.label}")
-    if args.agentic and pipeline.last_search_query != question:
-        print(f"\nSearch query used: {pipeline.last_search_query}")
+    return 0
+
+
+def _ask_agent(args, settings: Settings, llm, store, question: str, top_k: int) -> int:
+    config = GraphConfig(
+        top_k=top_k, min_score=settings.min_score, max_attempts=settings.max_attempts
+    )
+    checkpointer = open_checkpointer(settings.memory_path) if args.thread else None
+    graph = build_graph(llm, store, config, checkpointer)
+    result = ask(graph, question, args.thread)
+
+    print(f"\n{result.text}")
+    if result.citations:
+        print("\nSources:")
+        for citation in result.citations:
+            page = citation["page"]
+            label = (
+                f"{citation['source']}, p. {page + 1}" if page is not None else citation["source"]
+            )
+            print(f"- [{citation['n']}] {label}")
+    if args.trace:
+        print("\nDecisions:")
+        for key, value in result.trace.items():
+            print(f"  {key}: {value}")
     return 0
 
 

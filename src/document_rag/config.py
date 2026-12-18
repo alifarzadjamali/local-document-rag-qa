@@ -25,6 +25,9 @@ class Settings:
     chunk_size: int = 1_000
     chunk_overlap: int = 200
     top_k: int = 4
+    min_score: float = 0.25
+    max_attempts: int = 2
+    memory_path: Path = Path("data/memory.sqlite")
 
     @property
     def llm_model(self) -> str:
@@ -46,4 +49,7 @@ class Settings:
             chunk_size=int(os.getenv("CHUNK_SIZE", "1000")),
             chunk_overlap=int(os.getenv("CHUNK_OVERLAP", "200")),
             top_k=int(os.getenv("TOP_K", "4")),
+            min_score=float(os.getenv("MIN_SCORE", "0.25")),
+            max_attempts=int(os.getenv("MAX_ATTEMPTS", "2")),
+            memory_path=Path(os.getenv("MEMORY_PATH", "data/memory.sqlite")),
         )

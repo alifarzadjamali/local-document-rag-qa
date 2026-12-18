@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Annotated, Any, Literal, TypedDict
 
 from langchain_core.documents import Document
@@ -37,6 +38,7 @@ class RAGState(TypedDict, total=False):
     answer: str
     outcome: Outcome
 
+    standalone_question: str  # question rewritten to stand alone, using earlier turns
     route: Route  # retrieve from documents, or reply without retrieval (greetings, thanks)
     search_query: str  # query sent to the vector store on the current attempt
     rewritten_query: str | None  # last LLM rewrite, None if the first query was kept
@@ -56,6 +58,7 @@ class GraphConfig:
     top_k: int = 4
     min_score: float = 0.25  # cosine similarity below this is treated as noise
     max_attempts: int = 2
+    history_turns: int = 3  # earlier question/answer pairs used to resolve follow-ups
 
 
 @dataclass(frozen=True)
@@ -83,6 +86,7 @@ class RAGNodes:
         self.config = config
 
     def route(self, state: RAGState) -> RAGState:
+        standalone = self._standalone(state)
         reply = _ask(
             self.llm,
             "Decide how to handle a message sent to a document question-answering assistant.\n"
@@ -95,7 +99,8 @@ class RAGNodes:
         # previous turn's values are still in the checkpointed state.
         return {
             "route": route,
-            "search_query": state["question"],
+            "standalone_question": standalone,
+            "search_query": standalone,
             "rewritten_query": None,
             "docs": [],
             "scores": [],
@@ -107,6 +112,24 @@ class RAGNodes:
             "confidence": 0.0,
             "citations": [],
         }
+
+    def _standalone(self, state: RAGState) -> str:
+        """Resolve follow-ups such as "what about its cost?" against recent turns."""
+        history = state.get("messages", [])[-2 * self.config.history_turns :]
+        if not history:
+            return state["question"]
+        transcript = "\n".join(
+            f"{'User' if isinstance(m, HumanMessage) else 'Assistant'}: {m.content}"
+            for m in history
+        )
+        rewritten = _ask(
+            self.llm,
+            "Rewrite the user's latest message as a standalone question, replacing pronouns "
+            "and references with what they refer to in the conversation. If it already "
+            "stands alone, return it unchanged. Return only the question.\n\n"
+            f"Conversation:\n{transcript}\n\nLatest message: {state['question']}",
+        )
+        return rewritten.strip().strip('"') or state["question"]
 
     def respond(self, state: RAGState) -> RAGState:
         reply = _ask(
@@ -138,7 +161,7 @@ class RAGNodes:
             self.llm,
             "Do these excerpts contain information that helps answer the question? "
             "Reply with only YES or NO.\n\n"
-            f"Question: {state['question']}\n\nExcerpts:\n{format_context(docs)}",
+            f"Question: {state['standalone_question']}\n\nExcerpts:\n{format_context(docs)}",
         )
         return {
             "docs": docs,
@@ -153,9 +176,9 @@ class RAGNodes:
             "The search below found nothing useful. Write one different, concise "
             "semantic-search query for the question, using likely document wording. "
             "Return only the query.\n\n"
-            f"Question: {state['question']}\nPrevious query: {state['search_query']}",
+            f"Question: {state['standalone_question']}\nPrevious query: {state['search_query']}",
         )
-        query = query.strip().strip('"') or state["question"]
+        query = query.strip().strip('"') or state["standalone_question"]
         return {"search_query": query, "rewritten_query": query}
 
     def generate(self, state: RAGState) -> RAGState:
@@ -165,7 +188,7 @@ class RAGNodes:
                 HumanMessage(
                     content=(
                         f"Document excerpts:\n\n{format_context(state['docs'])}\n\n"
-                        f"Question: {state['question']}"
+                        f"Question: {state['standalone_question']}"
                     )
                 ),
             ]
@@ -262,6 +285,7 @@ def build_graph(
 
 
 TRACE_KEYS = [
+    "standalone_question",
     "route",
     "search_query",
     "rewritten_query",
@@ -272,6 +296,22 @@ TRACE_KEYS = [
     "grounded",
     "confidence",
 ]
+
+
+def open_checkpointer(path: Path):
+    """SQLite checkpointer so conversations survive between CLI runs."""
+    import sqlite3
+
+    from langgraph.checkpoint.sqlite import SqliteSaver
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    return SqliteSaver(sqlite3.connect(str(path), check_same_thread=False))
+
+
+def ask(graph, question: str, thread_id: str | None = None) -> GraphAnswer:
+    """Run one turn. With a thread_id and a checkpointer, earlier turns are remembered."""
+    config = {"configurable": {"thread_id": thread_id or "default"}}
+    return to_answer(graph.invoke({"question": question}, config))
 
 
 def to_answer(state: dict[str, Any]) -> GraphAnswer:
