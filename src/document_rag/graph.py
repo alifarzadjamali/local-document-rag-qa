@@ -203,9 +203,15 @@ class RAGNodes:
             return {"grounded": False, "citations": [], "confidence": 0.0}
         reply = _ask(
             self.llm,
-            "Is every factual claim in the answer supported by the excerpts? "
-            "Reply with only YES or NO.\n\n"
-            f"Excerpts:\n{format_context(docs)}\n\nAnswer: {answer}",
+            # The question is included and "support" is spelled out: without them small
+            # models reject correct answers that paraphrase or use other notation.
+            "You are checking an answer for hallucination.\n"
+            f"Question: {state['standalone_question']}\n\n"
+            f"Excerpts:\n{format_context(docs)}\n\nAnswer: {answer}\n\n"
+            "Could a careful reader verify the answer's facts from the excerpts? Paraphrases, "
+            "abbreviations and notation such as sqrt(dk) or √dk count as support. Reply NO "
+            "only if the answer states something the excerpts do not say or contradict.\n"
+            "Reply with only YES or NO.",
         )
         if not _is_yes(reply):
             return {"grounded": False, "citations": [], "confidence": 0.0}
