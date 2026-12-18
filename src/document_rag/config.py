@@ -16,6 +16,7 @@ class Settings:
     documents_dir: Path = Path("data/pdf")
     vector_store_dir: Path = Path("data/vector_store")
     collection_name: str = "documents"
+    vector_backend: str = "chroma"
     embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
     groq_model: str = "openai/gpt-oss-20b"
     chunk_size: int = 1_000
@@ -29,6 +30,7 @@ class Settings:
             documents_dir=Path(os.getenv("DOCUMENTS_DIR", "data/pdf")),
             vector_store_dir=Path(os.getenv("VECTOR_STORE_DIR", "data/vector_store")),
             collection_name=os.getenv("CHROMA_COLLECTION", "documents"),
+            vector_backend=os.getenv("VECTOR_BACKEND", "chroma").lower(),
             embedding_model=os.getenv("EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2"),
             groq_model=os.getenv("GROQ_MODEL", "openai/gpt-oss-20b"),
             chunk_size=int(os.getenv("CHUNK_SIZE", "1000")),

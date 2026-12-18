@@ -12,12 +12,16 @@ license = { text = "MIT" }
 authors = [{ name = "Ali Jamali" }]
 dependencies = [
     "chromadb>=1.5,<2",
+    "faiss-cpu>=1.12,<2",
     "langchain>=1.2,<2",
     "langchain-chroma>=1.1,<2",
     "langchain-community>=0.4,<0.5",
     "langchain-groq>=1.1,<2",
     "langchain-huggingface>=1.2,<2",
+    "langchain-ollama>=1.0,<2",
     "langchain-text-splitters>=1.1,<2",
+    "langgraph>=1.0,<2",
+    "mcp>=1.20,<2",
     "pypdf>=6.8,<7",
     "python-dotenv>=1.2,<2",
     "sentence-transformers>=5.2,<6",

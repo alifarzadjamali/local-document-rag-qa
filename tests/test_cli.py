@@ -19,24 +19,20 @@ def test_search_shows_page_without_groq_key(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     class Store:
-        def get(self, limit: int) -> dict[str, list[str]]:
-            return {"ids": ["indexed"]}
+        def count(self) -> int:
+            return 1
 
-        def as_retriever(self, search_kwargs: dict[str, int]) -> object:
-            assert search_kwargs == {"k": 2}
-            return self
-
-        def invoke(self, question: str) -> list[Document]:
+        def search(self, question: str, k: int) -> list[tuple[Document, float]]:
             assert question == "attention weights"
-            return [
-                Document(
-                    page_content="Attention weights connect tokens.",
-                    metadata={"source": "notes/week1.pdf", "page": 2},
-                )
-            ]
+            assert k == 2
+            document = Document(
+                page_content="Attention weights connect tokens.",
+                metadata={"source": "notes/week1.pdf", "page": 2},
+            )
+            return [(document, 0.8)]
 
     monkeypatch.delenv("GROQ_API_KEY", raising=False)
-    monkeypatch.setattr(cli, "open_vector_store", lambda *args: Store())
+    monkeypatch.setattr(cli, "open_store", lambda settings: Store())
 
     assert cli.main(["search", "attention", "weights", "--top-k", "2"]) == 0
     assert "[1] notes/week1.pdf, p. 3" in capsys.readouterr().out

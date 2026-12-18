@@ -13,7 +13,12 @@ from document_rag.agentic_rag import AgenticRAGPipeline
 from document_rag.config import Settings
 from document_rag.document_loader import find_pdfs, load_and_split
 from document_rag.rag import RAGPipeline, create_llm
-from document_rag.vector_store import index_documents, open_vector_store
+from document_rag.vector_store import (
+    StoreRetriever,
+    VectorStore,
+    create_embeddings,
+    open_vector_store,
+)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -41,6 +46,18 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def open_store(settings: Settings) -> VectorStore:
+    try:
+        return open_vector_store(
+            settings.vector_backend,
+            settings.vector_store_dir,
+            settings.collection_name,
+            create_embeddings(settings.embedding_model),
+        )
+    except ValueError as error:
+        raise SystemExit(str(error)) from None
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     settings = Settings.from_env()
@@ -53,11 +70,11 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
         except (FileNotFoundError, ValueError) as error:
             raise SystemExit(str(error)) from None
-        store = open_vector_store(
-            settings.vector_store_dir, settings.collection_name, settings.embedding_model
+        chunk_count = open_store(settings).rebuild(chunks)
+        print(
+            f"Indexed {chunk_count} chunks from {page_count} pages in {document_dir} "
+            f"({settings.vector_backend})."
         )
-        chunk_count = index_documents(store, chunks)
-        print(f"Indexed {chunk_count} chunks from {page_count} pages in {document_dir}.")
         return 0
 
     if args.command == "files":
@@ -79,13 +96,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     top_k = settings.top_k if args.top_k is None else args.top_k
     if top_k < 1:
         raise SystemExit("--top-k must be at least 1")
-    store = open_vector_store(
-        settings.vector_store_dir, settings.collection_name, settings.embedding_model
-    )
-    if not store.get(limit=1)["ids"]:
+    store = open_store(settings)
+    if store.count() == 0:
         raise SystemExit("The index is empty. Run `document-rag ingest` first.")
 
-    retriever = store.as_retriever(search_kwargs={"k": top_k})
+    retriever = StoreRetriever(store, top_k)
     question = " ".join(args.question)
     if args.command == "search":
         documents = retriever.invoke(question)
