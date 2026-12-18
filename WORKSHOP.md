@@ -27,7 +27,7 @@ uv run document-rag ingest
 ```
 
 Write down the page and chunk counts printed by the command. The first run may take a while because
-the embedding model downloads. You do not need a Groq key for this step.
+the embedding model downloads. You do not need a language model for this step.
 
 ## 3. Check retrieval before asking the model
 
@@ -46,7 +46,9 @@ scope. Avoid uploading confidential or personal information.
 
 ## 4. Ask for an answer
 
-Add `GROQ_API_KEY` to `.env` if you have one, then run:
+Start [Ollama](https://ollama.com) and pull the default model with
+`ollama pull llama3.1:8b-instruct-q8_0` (or set `LLM_PROVIDER=groq` and `GROQ_API_KEY` in `.env`),
+then run:
 
 ```text
 uv run document-rag ask "What is attention in a transformer?"
@@ -56,11 +58,12 @@ The answer should use numbered references such as `[1]`. The source list gives t
 were retrieved. Open those pages and check the claim yourself. The source list shows retrieved pages;
 it does not prove that every sentence in the answer is supported.
 
-If the first search returned weak passages, try clearer wording. You can also compare the optional
-retry path:
+If the first search returned weak passages, try clearer wording. You can also compare the agent,
+which grades the passages, rewrites the query when they are weak, and refuses when it cannot
+support an answer. `--trace` prints each decision it made:
 
 ```text
-uv run document-rag ask --agentic "How does it know which words matter?"
+uv run document-rag ask --agentic --trace "How does it know which words matter?"
 ```
 
 This path makes extra model calls, so use it as an experiment rather than the default.

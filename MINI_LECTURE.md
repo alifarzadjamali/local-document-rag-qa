@@ -33,7 +33,8 @@ The same embedding model turns your question into numbers. Chroma compares them 
 chunks and returns the closest ones. You can see those chunks yourself with `document-rag search`.
 This is a useful checkpoint: if search found the wrong page, a polished answer will not fix that.
 
-`document-rag ask` sends the retrieved text and your question to a model hosted by Groq. The prompt
+`document-rag ask` sends the retrieved text and your question to a language model: a local Ollama
+model by default, or a model hosted by Groq if you choose it in `.env`. The prompt
 asks it to stick to the excerpts and cite them with numbers such as `[1]`. The command also prints
 the PDF pages it retrieved. Check those pages when an answer matters. A nearby chunk can still be
 irrelevant, and a generated citation can still be wrong.
@@ -43,20 +44,22 @@ flowchart LR
     A[Question] --> B[Local search]
     C[(Chroma index)] --> B
     B --> D[PDF excerpts]
-    A --> E[Groq model]
+    A --> E[Language model]
     D --> E
     E --> F[Answer and sources]
 ```
 
-The embeddings and Chroma index are local. When you run `ask`, the question and retrieved excerpts
-go to Groq. Only index material you are allowed to use, and think about what you send to a hosted
-service. `files`, `ingest`, and `search` do not need a Groq key.
+The embeddings and the index are local, and so is the default Ollama model. If you switch to Groq,
+the question and retrieved excerpts go to Groq when you run `ask`. Only index material you are
+allowed to use, and think about what you send to a hosted service. `files`, `ingest`, and `search`
+do not need a language model.
 
 ## What does "agentic" add here?
 
-`ask --agentic` does one extra check. The model looks at the first search result and judges whether
-it is useful. If it says no, it rewrites the search query and tries once more. It then answers the
-original question. This can help with vague wording such as "How does it know which words matter?",
+`ask --agentic` runs a small agent. The model looks at the search result and judges whether it is
+useful. If it says no, it rewrites the search query and tries again, up to `MAX_ATTEMPTS` searches.
+After answering, a second check asks whether the answer is supported by the excerpts; if not, the
+agent refuses instead of guessing. This can help with vague wording such as "How does it know which words matter?",
 but it makes extra model calls and the relevance judgement can be wrong. Try the plain `ask` command
 first and compare the passages with `search`.
 
