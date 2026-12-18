@@ -22,6 +22,7 @@ class Settings:
     ollama_model: str = "llama3.1:8b-instruct-q8_0"
     ollama_base_url: str = "http://127.0.0.1:11434"
     groq_model: str = "openai/gpt-oss-20b"
+    judge_model: str = "gemma4:12b"
     chunk_size: int = 1_000
     chunk_overlap: int = 200
     top_k: int = 4
@@ -46,6 +47,7 @@ class Settings:
             ollama_model=os.getenv("OLLAMA_MODEL", "llama3.1:8b-instruct-q8_0"),
             ollama_base_url=os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434"),
             groq_model=os.getenv("GROQ_MODEL", "openai/gpt-oss-20b"),
+            judge_model=os.getenv("JUDGE_MODEL", "gemma4:12b"),
             chunk_size=int(os.getenv("CHUNK_SIZE", "1000")),
             chunk_overlap=int(os.getenv("CHUNK_OVERLAP", "200")),
             top_k=int(os.getenv("TOP_K", "4")),

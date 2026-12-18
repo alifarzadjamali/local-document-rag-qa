@@ -67,6 +67,7 @@ class GraphAnswer:
     outcome: Outcome
     citations: list[dict[str, Any]]
     trace: dict[str, Any] = field(default_factory=dict)
+    context: str = ""  # numbered excerpts the answer was generated from; empty if refused
 
 
 def _ask(llm: BaseChatModel, prompt: str) -> str:
@@ -320,4 +321,5 @@ def to_answer(state: dict[str, Any]) -> GraphAnswer:
         outcome=state["outcome"],
         citations=state.get("citations", []),
         trace={key: state.get(key) for key in TRACE_KEYS},
+        context=format_context(state.get("docs", [])) if state["outcome"] == "answered" else "",
     )
