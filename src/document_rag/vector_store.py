@@ -31,6 +31,10 @@ class VectorStore(Protocol):
 
     def count(self) -> int: ...
 
+    def sources(self) -> list[str]:
+        """Source file of every indexed chunk, one entry per chunk."""
+        ...
+
 
 class StoreRetriever:
     """Adapter exposing a store through the `invoke(query)` retriever interface."""
@@ -104,6 +108,10 @@ class ChromaStore:
     def count(self) -> int:
         return len(self._store.get(include=[])["ids"])
 
+    def sources(self) -> list[str]:
+        metadatas = self._store.get(include=["metadatas"])["metadatas"]
+        return [str((metadata or {}).get("source")) for metadata in metadatas]
+
 
 class FaissStore:
     """Exact inner-product FAISS index saved as `index.faiss` plus a JSONL chunk file.
@@ -149,6 +157,9 @@ class FaissStore:
 
     def count(self) -> int:
         return len(self._documents)
+
+    def sources(self) -> list[str]:
+        return [str(document.metadata.get("source")) for document in self._documents]
 
     def _save(self) -> None:
         import faiss

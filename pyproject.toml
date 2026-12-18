@@ -30,6 +30,7 @@ dependencies = [
 
 [project.scripts]
 document-rag = "document_rag.cli:main"
+document-rag-mcp = "document_rag.mcp_server:main"
 
 [dependency-groups]
 dev = ["pytest>=9,<10", "ruff>=0.14,<0.15"]

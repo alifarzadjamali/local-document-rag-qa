@@ -37,6 +37,7 @@ def test_backend_rebuild_replaces_previous_chunks(backend: str, tmp_path: Path, 
     store = open_vector_store(backend, tmp_path, "test", embeddings)
     assert store.search("attention", 2) == []
     assert store.rebuild(CHUNKS) == 3
+    assert sorted(store.sources()) == ["attention.pdf", "attention.pdf", "embedding.pdf"]
     assert store.rebuild(CHUNKS[2:]) == 1
     assert store.count() == 1
     assert store.rebuild([]) == 0
