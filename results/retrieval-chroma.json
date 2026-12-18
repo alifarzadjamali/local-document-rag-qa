@@ -1,0 +1,51 @@
+{
+  "config": {
+    "date": "2026-12-18T20:34:54+00:00",
+    "golden": "eval/golden.jsonl",
+    "backend": "chroma",
+    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "llm": null,
+    "judge": null,
+    "top_k": 4,
+    "min_score": 0.25,
+    "max_attempts": 2,
+    "chunk_size": 1000,
+    "chunk_overlap": 200
+  },
+  "summary": {
+    "retrieval_k": 4,
+    "retrieval_questions": 27,
+    "retrieval_hit_at_k": 0.7778,
+    "retrieval_mrr": 0.6389
+  },
+  "retrieval_ranks": {
+    "att-01": 1,
+    "att-02": 1,
+    "att-03": 1,
+    "att-04": 2,
+    "att-05": 1,
+    "att-06": 2,
+    "att-07": 1,
+    "att-08": null,
+    "att-09": 1,
+    "att-10": null,
+    "att-11": null,
+    "att-12": 1,
+    "att-13": 1,
+    "att-14": 4,
+    "att-15": 1,
+    "att-16": 4,
+    "emb-01": 1,
+    "emb-02": 1,
+    "emb-03": 1,
+    "emb-04": 1,
+    "emb-05": 1,
+    "emb-06": 1,
+    "emb-07": null,
+    "emb-08": null,
+    "emb-09": 2,
+    "emb-10": 4,
+    "emb-11": null
+  },
+  "items": []
+}

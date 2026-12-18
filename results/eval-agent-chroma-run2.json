@@ -1,0 +1,953 @@
+{
+  "config": {
+    "date": "2026-12-18T20:42:42+00:00",
+    "golden": "eval/golden.jsonl",
+    "backend": "chroma",
+    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "llm": "ollama:llama3.1:8b-instruct-q8_0",
+    "judge": "ollama:gemma4:12b",
+    "top_k": 4,
+    "min_score": 0.25,
+    "max_attempts": 2,
+    "chunk_size": 1000,
+    "chunk_overlap": 200
+  },
+  "summary": {
+    "retrieval_k": 4,
+    "retrieval_questions": 27,
+    "retrieval_hit_at_k": 0.7778,
+    "retrieval_mrr": 0.6389,
+    "questions": 31,
+    "answer_rate": 0.7037,
+    "keyword_accuracy": 0.6667,
+    "citation_hit_rate": 0.8947,
+    "citation_precision": 1.0,
+    "faithfulness_mean": 0.9649,
+    "faithfulness_judged": 19,
+    "faithfulness_unparsed": 0,
+    "refusal_rate_unanswerable": 1.0,
+    "mean_attempts": 1.29,
+    "latency_p50_s": 3.876,
+    "latency_mean_s": 2.857
+  },
+  "retrieval_ranks": {
+    "att-01": 1,
+    "att-02": 1,
+    "att-03": 1,
+    "att-04": 2,
+    "att-05": 1,
+    "att-06": 2,
+    "att-07": 1,
+    "att-08": null,
+    "att-09": 1,
+    "att-10": null,
+    "att-11": null,
+    "att-12": 1,
+    "att-13": 1,
+    "att-14": 4,
+    "att-15": 1,
+    "att-16": 4,
+    "emb-01": 1,
+    "emb-02": 1,
+    "emb-03": 1,
+    "emb-04": 1,
+    "emb-05": 1,
+    "emb-06": 1,
+    "emb-07": null,
+    "emb-08": null,
+    "emb-09": 2,
+    "emb-10": 4,
+    "emb-11": null
+  },
+  "items": [
+    {
+      "id": "att-01",
+      "answerable": true,
+      "outcome": "answered",
+      "answer": "[1] states that the encoder is composed of a stack of N = 6 identical layers.",
+      "keyword_match": true,
+      "citations": [
+        {
+          "n": 1,
+          "source": "Attention.pdf",
+          "page": 2
+        }
+      ],
+      "citation_hit": true,
+      "citation_precision": 1.0,
+      "judged": true,
+      "faithfulness": 1.0,
+      "latency_s": 1.013,
+      "trace": {
+        "standalone_question": "How many identical layers are in the Transformer encoder stack?",
+        "route": "retrieve",
+        "search_query": "How many identical layers are in the Transformer encoder stack?",
+        "rewritten_query": null,
+        "attempts": 1,
+        "max_attempts": 2,
+        "retrieval_score": 0.6152461171150208,
+        "relevant": true,
+        "grounded": true,
+        "confidence": 0.6152
+      }
+    },
+    {
+      "id": "att-02",
+      "answerable": true,
+      "outcome": "answered",
+      "answer": "According to [1], all sub-layers in the model, as well as the embedding layers, produce outputs of dimension dmodel = 512.",
+      "keyword_match": true,
+      "citations": [
+        {
+          "n": 1,
+          "source": "Attention.pdf",
+          "page": 2
+        }
+      ],
+      "citation_hit": true,
+      "citation_precision": 1.0,
+      "judged": true,
+      "faithfulness": 1.0,
+      "latency_s": 4.064,
+      "trace": {
+        "standalone_question": "What output dimension do all sub-layers and embedding layers produce in the Transformer?",
+        "route": "retrieve",
+        "search_query": "What output dimension do all sub-layers and embedding layers produce in the Transformer?",
+        "rewritten_query": null,
+        "attempts": 1,
+        "max_attempts": 2,
+        "retrieval_score": 0.5531865358352661,
+        "relevant": true,
+        "grounded": true,
+        "confidence": 0.5532
+      }
+    },
+    {
+      "id": "att-03",
+      "answerable": true,
+      "outcome": "answered",
+      "answer": "[1] states that the Transformer employs h = 8 parallel attention layers, or heads.",
+      "keyword_match": true,
+      "citations": [
+        {
+          "n": 1,
+          "source": "Attention.pdf",
+          "page": 4
+        }
+      ],
+      "citation_hit": true,
+      "citation_precision": 1.0,
+      "judged": true,
+      "faithfulness": 1.0,
+      "latency_s": 3.963,
+      "trace": {
+        "standalone_question": "How many parallel attention heads does the Transformer use?",
+        "route": "retrieve",
+        "search_query": "How many parallel attention heads does the Transformer use?",
+        "rewritten_query": null,
+        "attempts": 1,
+        "max_attempts": 2,
+        "retrieval_score": 0.58951336145401,
+        "relevant": true,
+        "grounded": true,
+        "confidence": 0.5895
+      }
+    },
+    {
+      "id": "att-04",
+      "answerable": true,
+      "outcome": "answered",
+      "answer": "The inner-layer dimensionality of the position-wise feed-forward network is not explicitly stated in the provided excerpts. However, we can infer that the inner-layer dimensionality is 512, as the output of each sub-layer is LayerNorm(x + Sublayer(x)), where Sublayer(x) is the function implemented by the sub-layer itself, and all sub-layers in the model produce outputs of dimension dmodel = 512 [1, 4].\n\nAdditionally, the feed-forward network is described as having two linear transformations with a ReLU activation in between, which suggests that the inner-layer dimensionality is the same as the input and output dimensionality, which is 512 [3].",
+      "keyword_match": false,
+      "citations": [
+        {
+          "n": 3,
+          "source": "Attention.pdf",
+          "page": 5
+        }
+      ],
+      "citation_hit": false,
+      "citation_precision": 0.0,
+      "judged": true,
+      "faithfulness": 0.3333,
+      "latency_s": 5.326,
+      "trace": {
+        "standalone_question": "What is the inner-layer dimensionality of the position-wise feed-forward network?",
+        "route": "retrieve",
+        "search_query": "What is the inner-layer dimensionality of the position-wise feed-forward network?",
+        "rewritten_query": null,
+        "attempts": 1,
+        "max_attempts": 2,
+        "retrieval_score": 0.554334819316864,
+        "relevant": true,
+        "grounded": true,
+        "confidence": 0.5058
+      }
+    },
+    {
+      "id": "att-05",
+      "answerable": true,
+      "outcome": "answered",
+      "answer": "√dk [1]",
+      "keyword_match": true,
+      "citations": [
+        {
+          "n": 1,
+          "source": "Attention.pdf",
+          "page": 3
+        }
+      ],
+      "citation_hit": true,
+      "citation_precision": 1.0,
+      "judged": true,
+      "faithfulness": 1.0,
+      "latency_s": 3.791,
+      "trace": {
+        "standalone_question": "In scaled dot-product attention, what are the dot products divided by?",
+        "route": "retrieve",
+        "search_query": "In scaled dot-product attention, what are the dot products divided by?",
+        "rewritten_query": null,
+        "attempts": 1,
+        "max_attempts": 2,
+        "retrieval_score": 0.6156896948814392,
+        "relevant": true,
+        "grounded": true,
+        "confidence": 0.6157
+      }
+    },
+    {
+      "id": "att-06",
+      "answerable": true,
+      "outcome": "answered",
+      "answer": "dk = dv = dmodel/h = 64 [2]",
+      "keyword_match": true,
+      "citations": [
+        {
+          "n": 2,
+          "source": "Attention.pdf",
+          "page": 4
+        }
+      ],
+      "citation_hit": true,
+      "citation_precision": 1.0,
+      "judged": true,
+      "faithfulness": 1.0,
+      "latency_s": 3.921,
+      "trace": {
+        "standalone_question": "What key and value dimension does each attention head use?",
+        "route": "retrieve",
+        "search_query": "What key and value dimension does each attention head use?",
+        "rewritten_query": null,
+        "attempts": 1,
+        "max_attempts": 2,
+        "retrieval_score": 0.6917507648468018,
+        "relevant": true,
+        "grounded": true,
+        "confidence": 0.5845
+      }
+    },
+    {
+      "id": "att-07",
+      "answerable": true,
+      "outcome": "answered",
+      "answer": "The functions used for the positional encodings are sine and cosine functions of different frequencies, as specified in excerpt [1]:\n\nP E(pos,2i) = sin(pos/100002i/dmodel)\nP E(pos,2i+1) = cos(pos/100002i/dmodel)",
+      "keyword_match": true,
+      "citations": [
+        {
+          "n": 1,
+          "source": "Attention.pdf",
+          "page": 5
+        }
+      ],
+      "citation_hit": true,
+      "citation_precision": 1.0,
+      "judged": true,
+      "faithfulness": 1.0,
+      "latency_s": 4.415,
+      "trace": {
+        "standalone_question": "Which functions are used for the positional encodings?",
+        "route": "retrieve",
+        "search_query": "Which functions are used for the positional encodings?",
+        "rewritten_query": null,
+        "attempts": 1,
+        "max_attempts": 2,
+        "retrieval_score": 0.49987274408340454,
+        "relevant": true,
+        "grounded": true,
+        "confidence": 0.4999
+      }
+    },
+    {
+      "id": "att-08",
+      "answerable": true,
+      "outcome": "refused",
+      "answer": "I could not find support for an answer in the indexed documents.",
+      "keyword_match": false,
+      "citations": [],
+      "citation_hit": false,
+      "citation_precision": null,
+      "judged": false,
+      "faithfulness": null,
+      "latency_s": 3.751,
+      "trace": {
+        "standalone_question": "Which optimizer was used to train the Transformer, and with what beta values?",
+        "route": "retrieve",
+        "search_query": "Transformer optimizer beta values",
+        "rewritten_query": "Transformer optimizer beta values",
+        "attempts": 2,
+        "max_attempts": 2,
+        "retrieval_score": 0.379788875579834,
+        "relevant": false,
+        "grounded": false,
+        "confidence": 0.0
+      }
+    },
+    {
+      "id": "att-09",
+      "answerable": true,
+      "outcome": "answered",
+      "answer": "According to excerpt [1], the learning rate schedule used warmup_steps = 4000.",
+      "keyword_match": true,
+      "citations": [
+        {
+          "n": 1,
+          "source": "Attention.pdf",
+          "page": 6
+        }
+      ],
+      "citation_hit": true,
+      "citation_precision": 1.0,
+      "judged": true,
+      "faithfulness": 1.0,
+      "latency_s": 0.763,
+      "trace": {
+        "standalone_question": "How many warmup steps were used in the learning rate schedule?",
+        "route": "retrieve",
+        "search_query": "How many warmup steps were used in the learning rate schedule?",
+        "rewritten_query": null,
+        "attempts": 1,
+        "max_attempts": 2,
+        "retrieval_score": 0.5276505947113037,
+        "relevant": true,
+        "grounded": true,
+        "confidence": 0.5277
+      }
+    },
+    {
+      "id": "att-10",
+      "answerable": true,
+      "outcome": "refused",
+      "answer": "I could not find support for an answer in the indexed documents.",
+      "keyword_match": false,
+      "citations": [],
+      "citation_hit": false,
+      "citation_precision": null,
+      "judged": false,
+      "faithfulness": null,
+      "latency_s": 4.162,
+      "trace": {
+        "standalone_question": "On what hardware were the Transformer models trained?",
+        "route": "retrieve",
+        "search_query": "Transformer model training hardware specifications",
+        "rewritten_query": "Transformer model training hardware specifications",
+        "attempts": 2,
+        "max_attempts": 2,
+        "retrieval_score": 0.5694193243980408,
+        "relevant": false,
+        "grounded": false,
+        "confidence": 0.0
+      }
+    },
+    {
+      "id": "att-11",
+      "answerable": true,
+      "outcome": "refused",
+      "answer": "I could not find support for an answer in the indexed documents.",
+      "keyword_match": false,
+      "citations": [],
+      "citation_hit": false,
+      "citation_precision": null,
+      "judged": false,
+      "faithfulness": null,
+      "latency_s": 0.841,
+      "trace": {
+        "standalone_question": "How long were the base Transformer models trained?",
+        "route": "retrieve",
+        "search_query": "How long were the base Transformer models trained?",
+        "rewritten_query": null,
+        "attempts": 1,
+        "max_attempts": 2,
+        "retrieval_score": 0.42881208658218384,
+        "relevant": true,
+        "grounded": false,
+        "confidence": 0.0
+      }
+    },
+    {
+      "id": "att-12",
+      "answerable": true,
+      "outcome": "answered",
+      "answer": "About 4.5 million sentence pairs [1].",
+      "keyword_match": true,
+      "citations": [
+        {
+          "n": 1,
+          "source": "Attention.pdf",
+          "page": 6
+        }
+      ],
+      "citation_hit": true,
+      "citation_precision": 1.0,
+      "judged": true,
+      "faithfulness": 1.0,
+      "latency_s": 0.793,
+      "trace": {
+        "standalone_question": "How many sentence pairs are in the WMT 2014 English-German training data?",
+        "route": "retrieve",
+        "search_query": "How many sentence pairs are in the WMT 2014 English-German training data?",
+        "rewritten_query": null,
+        "attempts": 1,
+        "max_attempts": 2,
+        "retrieval_score": 0.6830743551254272,
+        "relevant": true,
+        "grounded": true,
+        "confidence": 0.6831
+      }
+    },
+    {
+      "id": "att-13",
+      "answerable": true,
+      "outcome": "answered",
+      "answer": "[1] The big Transformer model achieves a BLEU score of 28.4 on the WMT 2014 English-to-German translation task.",
+      "keyword_match": true,
+      "citations": [
+        {
+          "n": 1,
+          "source": "Attention.pdf",
+          "page": 7
+        }
+      ],
+      "citation_hit": true,
+      "citation_precision": 1.0,
+      "judged": true,
+      "faithfulness": 1.0,
+      "latency_s": 4.327,
+      "trace": {
+        "standalone_question": "What BLEU score does the big Transformer reach on WMT 2014 English-to-German?",
+        "route": "retrieve",
+        "search_query": "What BLEU score does the big Transformer reach on WMT 2014 English-to-German?",
+        "rewritten_query": null,
+        "attempts": 1,
+        "max_attempts": 2,
+        "retrieval_score": 0.6883772015571594,
+        "relevant": true,
+        "grounded": true,
+        "confidence": 0.6884
+      }
+    },
+    {
+      "id": "att-14",
+      "answerable": true,
+      "outcome": "answered",
+      "answer": "The label smoothing value used during training was ϵls = 0.1 [4].",
+      "keyword_match": true,
+      "citations": [
+        {
+          "n": 4,
+          "source": "Attention.pdf",
+          "page": 7
+        }
+      ],
+      "citation_hit": true,
+      "citation_precision": 1.0,
+      "judged": true,
+      "faithfulness": 1.0,
+      "latency_s": 4.127,
+      "trace": {
+        "standalone_question": "What label smoothing value was used during training?",
+        "route": "retrieve",
+        "search_query": "What label smoothing value was used during training?",
+        "rewritten_query": null,
+        "attempts": 1,
+        "max_attempts": 2,
+        "retrieval_score": 0.3431645631790161,
+        "relevant": true,
+        "grounded": true,
+        "confidence": 0.3131
+      }
+    },
+    {
+      "id": "att-15",
+      "answerable": true,
+      "outcome": "answered",
+      "answer": "According to excerpt [1], the beam size and length penalty used for translation decoding were:\n\n* Beam size: 4\n* Length penalty: α = 0.6",
+      "keyword_match": true,
+      "citations": [
+        {
+          "n": 1,
+          "source": "Attention.pdf",
+          "page": 7
+        }
+      ],
+      "citation_hit": true,
+      "citation_precision": 1.0,
+      "judged": true,
+      "faithfulness": 1.0,
+      "latency_s": 4.137,
+      "trace": {
+        "standalone_question": "What beam size and length penalty were used for translation decoding?",
+        "route": "retrieve",
+        "search_query": "What beam size and length penalty were used for translation decoding?",
+        "rewritten_query": null,
+        "attempts": 1,
+        "max_attempts": 2,
+        "retrieval_score": 0.5508652925491333,
+        "relevant": true,
+        "grounded": true,
+        "confidence": 0.5509
+      }
+    },
+    {
+      "id": "att-16",
+      "answerable": true,
+      "outcome": "refused",
+      "answer": "I could not find support for an answer in the indexed documents.",
+      "keyword_match": false,
+      "citations": [],
+      "citation_hit": false,
+      "citation_precision": null,
+      "judged": false,
+      "faithfulness": null,
+      "latency_s": 3.873,
+      "trace": {
+        "standalone_question": "Besides translation, which task was the Transformer applied to?",
+        "route": "retrieve",
+        "search_query": "Besides translation, which task was the Transformer applied to?",
+        "rewritten_query": null,
+        "attempts": 1,
+        "max_attempts": 2,
+        "retrieval_score": 0.4536319375038147,
+        "relevant": true,
+        "grounded": false,
+        "confidence": 0.0
+      }
+    },
+    {
+      "id": "emb-01",
+      "answerable": true,
+      "outcome": "answered",
+      "answer": "DNABERT-2, Nucleotide Transformer, and HyenaDNA provide the fixed embeddings in the genomic retrieval study [1].",
+      "keyword_match": true,
+      "citations": [
+        {
+          "n": 1,
+          "source": "Embedding.pdf",
+          "page": 2
+        }
+      ],
+      "citation_hit": true,
+      "citation_precision": 1.0,
+      "judged": true,
+      "faithfulness": 1.0,
+      "latency_s": 0.875,
+      "trace": {
+        "standalone_question": "Which pretrained DNA language models provide the fixed embeddings in the genomic retrieval study?",
+        "route": "retrieve",
+        "search_query": "Which pretrained DNA language models provide the fixed embeddings in the genomic retrieval study?",
+        "rewritten_query": null,
+        "attempts": 1,
+        "max_attempts": 2,
+        "retrieval_score": 0.7327168583869934,
+        "relevant": true,
+        "grounded": true,
+        "confidence": 0.7327
+      }
+    },
+    {
+      "id": "emb-02",
+      "answerable": true,
+      "outcome": "answered",
+      "answer": "[4] Source: Embedding.pdf, p. 2\n\nThe library used to index the embeddings for nearest-neighbour retrieval in the genomic study is FAISS (Facebook AI Similarity Search).",
+      "keyword_match": true,
+      "citations": [
+        {
+          "n": 4,
+          "source": "Embedding.pdf",
+          "page": 1
+        }
+      ],
+      "citation_hit": true,
+      "citation_precision": 1.0,
+      "judged": true,
+      "faithfulness": 1.0,
+      "latency_s": 4.258,
+      "trace": {
+        "standalone_question": "Which library is used to index the embeddings for nearest-neighbour retrieval in the genomic study?",
+        "route": "retrieve",
+        "search_query": "Which library is used to index the embeddings for nearest-neighbour retrieval in the genomic study?",
+        "rewritten_query": null,
+        "attempts": 1,
+        "max_attempts": 2,
+        "retrieval_score": 0.6476635336875916,
+        "relevant": true,
+        "grounded": true,
+        "confidence": 0.5716
+      }
+    },
+    {
+      "id": "emb-03",
+      "answerable": true,
+      "outcome": "answered",
+      "answer": "According to excerpt [1], the weights used to combine the embedding and handcrafted features are α = 0.8 and β = 0.2.",
+      "keyword_match": true,
+      "citations": [
+        {
+          "n": 1,
+          "source": "Embedding.pdf",
+          "page": 3
+        }
+      ],
+      "citation_hit": true,
+      "citation_precision": 1.0,
+      "judged": true,
+      "faithfulness": 1.0,
+      "latency_s": 4.095,
+      "trace": {
+        "standalone_question": "What weights alpha and beta are used to combine the embedding and handcrafted features?",
+        "route": "retrieve",
+        "search_query": "What weights alpha and beta are used to combine the embedding and handcrafted features?",
+        "rewritten_query": null,
+        "attempts": 1,
+        "max_attempts": 2,
+        "retrieval_score": 0.5270963311195374,
+        "relevant": true,
+        "grounded": true,
+        "confidence": 0.5271
+      }
+    },
+    {
+      "id": "emb-04",
+      "answerable": true,
+      "outcome": "answered",
+      "answer": "According to excerpt [1], a sigmoid transformation is applied to convert similarity scores into soft weights, wj = 1 / (1 + e^(-sj)).",
+      "keyword_match": true,
+      "citations": [
+        {
+          "n": 1,
+          "source": "Embedding.pdf",
+          "page": 3
+        }
+      ],
+      "citation_hit": true,
+      "citation_precision": 1.0,
+      "judged": true,
+      "faithfulness": 1.0,
+      "latency_s": 4.765,
+      "trace": {
+        "standalone_question": "How are similarity scores turned into voting weights in the genomic classifier?",
+        "route": "retrieve",
+        "search_query": "genomic classifier similarity score conversion to voting weight",
+        "rewritten_query": "genomic classifier similarity score conversion to voting weight",
+        "attempts": 2,
+        "max_attempts": 2,
+        "retrieval_score": 0.6472537517547607,
+        "relevant": true,
+        "grounded": true,
+        "confidence": 0.6473
+      }
+    },
+    {
+      "id": "emb-05",
+      "answerable": true,
+      "outcome": "answered",
+      "answer": "The document does not explicitly state the number of genomic benchmark datasets used to evaluate the embedding pipeline. However, it mentions that the authors evaluated their approach on \"nine publicly available genomic datasets\" [3].",
+      "keyword_match": true,
+      "citations": [
+        {
+          "n": 3,
+          "source": "Embedding.pdf",
+          "page": 1
+        }
+      ],
+      "citation_hit": true,
+      "citation_precision": 1.0,
+      "judged": true,
+      "faithfulness": 1.0,
+      "latency_s": 4.202,
+      "trace": {
+        "standalone_question": "How many genomic benchmark datasets were used to evaluate the embedding pipeline?",
+        "route": "retrieve",
+        "search_query": "How many genomic benchmark datasets were used to evaluate the embedding pipeline?",
+        "rewritten_query": null,
+        "attempts": 1,
+        "max_attempts": 2,
+        "retrieval_score": 0.6508150100708008,
+        "relevant": true,
+        "grounded": true,
+        "confidence": 0.637
+      }
+    },
+    {
+      "id": "emb-06",
+      "answerable": true,
+      "outcome": "answered",
+      "answer": "The Nucleotide Transformer was excluded from the independent test set evaluation due to its substantially larger parameter count (2.5B) compared to DNABERT-2 (117M) and HyenaDNA (6.5M) [1].",
+      "keyword_match": true,
+      "citations": [
+        {
+          "n": 1,
+          "source": "Embedding.pdf",
+          "page": 4
+        }
+      ],
+      "citation_hit": true,
+      "citation_precision": 1.0,
+      "judged": true,
+      "faithfulness": 1.0,
+      "latency_s": 4.511,
+      "trace": {
+        "standalone_question": "Why was the Nucleotide Transformer excluded from the independent test set evaluation?",
+        "route": "retrieve",
+        "search_query": "Why was the Nucleotide Transformer excluded from the independent test set evaluation?",
+        "rewritten_query": null,
+        "attempts": 1,
+        "max_attempts": 2,
+        "retrieval_score": 0.4880455732345581,
+        "relevant": true,
+        "grounded": true,
+        "confidence": 0.488
+      }
+    },
+    {
+      "id": "emb-07",
+      "answerable": true,
+      "outcome": "refused",
+      "answer": "I could not find support for an answer in the indexed documents.",
+      "keyword_match": false,
+      "citations": [],
+      "citation_hit": false,
+      "citation_precision": null,
+      "judged": false,
+      "faithfulness": null,
+      "latency_s": 4.226,
+      "trace": {
+        "standalone_question": "What GPU were the genomic models trained on?",
+        "route": "retrieve",
+        "search_query": "GPU specifications used for genomic model training",
+        "rewritten_query": "GPU specifications used for genomic model training",
+        "attempts": 2,
+        "max_attempts": 2,
+        "retrieval_score": 0.48182427883148193,
+        "relevant": false,
+        "grounded": false,
+        "confidence": 0.0
+      }
+    },
+    {
+      "id": "emb-08",
+      "answerable": true,
+      "outcome": "refused",
+      "answer": "I could not find support for an answer in the indexed documents.",
+      "keyword_match": false,
+      "citations": [],
+      "citation_hit": false,
+      "citation_precision": null,
+      "judged": false,
+      "faithfulness": null,
+      "latency_s": 1.268,
+      "trace": {
+        "standalone_question": "What k-mer size is used when preparing sequences for the fine-tuned models?",
+        "route": "retrieve",
+        "search_query": "fine-tuned model sequence preparation k-mer size",
+        "rewritten_query": "fine-tuned model sequence preparation k-mer size",
+        "attempts": 2,
+        "max_attempts": 2,
+        "retrieval_score": 0.4321088194847107,
+        "relevant": false,
+        "grounded": false,
+        "confidence": 0.0
+      }
+    },
+    {
+      "id": "emb-09",
+      "answerable": true,
+      "outcome": "refused",
+      "answer": "I could not find support for an answer in the indexed documents.",
+      "keyword_match": false,
+      "citations": [],
+      "citation_hit": false,
+      "citation_precision": null,
+      "judged": false,
+      "faithfulness": null,
+      "latency_s": 0.594,
+      "trace": {
+        "standalone_question": "What learning rate and number of epochs were used for fine-tuning in the genomic study?",
+        "route": "retrieve",
+        "search_query": "learning rate and number of epochs for fine-tuning in genomic study",
+        "rewritten_query": "learning rate and number of epochs for fine-tuning in genomic study",
+        "attempts": 2,
+        "max_attempts": 2,
+        "retrieval_score": 0.5324102640151978,
+        "relevant": false,
+        "grounded": false,
+        "confidence": 0.0
+      }
+    },
+    {
+      "id": "emb-10",
+      "answerable": true,
+      "outcome": "answered",
+      "answer": "According to excerpt [1], HyenaDNA with embeddings and zCurve reaches an accuracy of 0.68, compared to 0.58 for fine-tuned HyenaDNA.",
+      "keyword_match": true,
+      "citations": [
+        {
+          "n": 1,
+          "source": "Embedding.pdf",
+          "page": 9
+        }
+      ],
+      "citation_hit": false,
+      "citation_precision": 0.0,
+      "judged": true,
+      "faithfulness": 1.0,
+      "latency_s": 1.04,
+      "trace": {
+        "standalone_question": "What enhancer classification accuracy does HyenaDNA with embeddings and zCurve reach, compared with fine-tuned HyenaDNA?",
+        "route": "retrieve",
+        "search_query": "What enhancer classification accuracy does HyenaDNA with embeddings and zCurve reach, compared with fine-tuned HyenaDNA?",
+        "rewritten_query": null,
+        "attempts": 1,
+        "max_attempts": 2,
+        "retrieval_score": 0.696053683757782,
+        "relevant": true,
+        "grounded": true,
+        "confidence": 0.6961
+      }
+    },
+    {
+      "id": "emb-11",
+      "answerable": true,
+      "outcome": "refused",
+      "answer": "I could not find support for an answer in the indexed documents.",
+      "keyword_match": false,
+      "citations": [],
+      "citation_hit": false,
+      "citation_precision": null,
+      "judged": false,
+      "faithfulness": null,
+      "latency_s": 3.876,
+      "trace": {
+        "standalone_question": "What limitations of the embedding approach do the genomic study's authors acknowledge?",
+        "route": "retrieve",
+        "search_query": "What limitations of the embedding approach do the genomic study's authors acknowledge?",
+        "rewritten_query": null,
+        "attempts": 1,
+        "max_attempts": 2,
+        "retrieval_score": 0.5571127533912659,
+        "relevant": true,
+        "grounded": false,
+        "confidence": 0.0
+      }
+    },
+    {
+      "id": "none-01",
+      "answerable": false,
+      "outcome": "refused",
+      "answer": "I could not find support for an answer in the indexed documents.",
+      "keyword_match": false,
+      "citations": [],
+      "citation_hit": false,
+      "citation_precision": null,
+      "judged": false,
+      "faithfulness": null,
+      "latency_s": 0.251,
+      "trace": {
+        "standalone_question": "What is the boiling point of ethanol at sea level?",
+        "route": "retrieve",
+        "search_query": "Ethanol boiling point at standard atmospheric pressure",
+        "rewritten_query": "Ethanol boiling point at standard atmospheric pressure",
+        "attempts": 2,
+        "max_attempts": 2,
+        "retrieval_score": 0.11990845203399658,
+        "relevant": false,
+        "grounded": false,
+        "confidence": 0.0
+      }
+    },
+    {
+      "id": "none-02",
+      "answerable": false,
+      "outcome": "refused",
+      "answer": "I could not find support for an answer in the indexed documents.",
+      "keyword_match": false,
+      "citations": [],
+      "citation_hit": false,
+      "citation_precision": null,
+      "judged": false,
+      "faithfulness": null,
+      "latency_s": 0.195,
+      "trace": {
+        "standalone_question": "Who won the 2018 FIFA World Cup?",
+        "route": "retrieve",
+        "search_query": "2018 FIFA World Cup winner",
+        "rewritten_query": "2018 FIFA World Cup winner",
+        "attempts": 2,
+        "max_attempts": 2,
+        "retrieval_score": 0.158766508102417,
+        "relevant": false,
+        "grounded": false,
+        "confidence": 0.0
+      }
+    },
+    {
+      "id": "none-03",
+      "answerable": false,
+      "outcome": "refused",
+      "answer": "I could not find support for an answer in the indexed documents.",
+      "keyword_match": false,
+      "citations": [],
+      "citation_hit": false,
+      "citation_precision": null,
+      "judged": false,
+      "faithfulness": null,
+      "latency_s": 0.197,
+      "trace": {
+        "standalone_question": "What is the recommended dose of ibuprofen for adults?",
+        "route": "retrieve",
+        "search_query": "Adult ibuprofen dosage guidelines",
+        "rewritten_query": "Adult ibuprofen dosage guidelines",
+        "attempts": 2,
+        "max_attempts": 2,
+        "retrieval_score": 0.07488703727722168,
+        "relevant": false,
+        "grounded": false,
+        "confidence": 0.0
+      }
+    },
+    {
+      "id": "none-04",
+      "answerable": false,
+      "outcome": "refused",
+      "answer": "I could not find support for an answer in the indexed documents.",
+      "keyword_match": false,
+      "citations": [],
+      "citation_hit": false,
+      "citation_precision": null,
+      "judged": false,
+      "faithfulness": null,
+      "latency_s": 0.938,
+      "trace": {
+        "standalone_question": "How many parameters does GPT-3 have according to these documents?",
+        "route": "retrieve",
+        "search_query": "How many parameters does GPT-3 have according to these documents?",
+        "rewritten_query": null,
+        "attempts": 1,
+        "max_attempts": 2,
+        "retrieval_score": 0.3211679458618164,
+        "relevant": true,
+        "grounded": false,
+        "confidence": 0.0
+      }
+    }
+  ]
+}
