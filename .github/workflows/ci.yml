@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      HF_HUB_DISABLE_PROGRESS_BARS: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Install
+        run: uv sync --locked
+
+      - name: Lint
+        run: |
+          uv run ruff check src tests
+          uv run ruff format --check src tests
+
+      - name: Unit and graph tests (scripted fake LLM, no network model calls)
+        run: uv run pytest -q
+
+      - name: Build the index from the bundled PDFs
+        run: |
+          VECTOR_BACKEND=chroma uv run document-rag ingest
+          VECTOR_BACKEND=faiss uv run document-rag ingest
+
+      # Regression gate: retrieval on the golden set must not fall below the levels
+      # measured in results/retrieval-*.json (hit@4 0.778, MRR 0.639).
+      - name: Retrieval regression gate
+        run: |
+          for backend in chroma faiss; do
+            VECTOR_BACKEND=$backend uv run document-rag eval --retrieval-only \
+              --out ci-retrieval-$backend.json \
+              --min retrieval_hit_at_k=0.75 --min retrieval_mrr=0.60
+          done
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: retrieval-reports
+          path: ci-retrieval-*.json
