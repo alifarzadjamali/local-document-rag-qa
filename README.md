@@ -27,8 +27,8 @@ You need Python 3.11 to 3.13, [uv](https://docs.astral.sh/uv/) and, for answers,
 [Ollama](https://ollama.com) with one chat model.
 
 ```text
-git clone https://github.com/alifarzadjamali/local-document-rag-qa.git
-cd local-document-rag-qa
+git clone https://github.com/alifarzadjamali/agentic-document-rag.git
+cd agentic-document-rag
 uv sync --frozen
 uv run document-rag ingest
 uv run document-rag search "What is attention in a transformer?"
@@ -105,7 +105,7 @@ configuration:
   "mcpServers": {
     "document-rag": {
       "command": "uv",
-      "args": ["run", "--directory", "/path/to/local-document-rag-qa", "document-rag-mcp"]
+      "args": ["run", "--directory", "/path/to/agentic-document-rag", "document-rag-mcp"]
     }
   }
 }
