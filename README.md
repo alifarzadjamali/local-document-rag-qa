@@ -1,5 +1,7 @@
 # Agentic document RAG
 
+[![CI](https://github.com/alifarzadjamali/agentic-document-rag/actions/workflows/ci.yml/badge.svg)](https://github.com/alifarzadjamali/agentic-document-rag/actions/workflows/ci.yml)
+
 Ask questions about a folder of PDFs and get answers with page citations, or a refusal when the
 documents do not support an answer. Retrieval runs locally (Hugging Face embeddings with Chroma or
 FAISS), the agent is a LangGraph state machine on a local Ollama model, conversations are
@@ -156,6 +158,12 @@ Run 1 exposed a grounding check that rejected correct answers: without the quest
 definition of support, the 8B model answered NO even to supported answers such as "√dk [1]".
 Run 2 uses the revised prompt. Retrieval is now the main limit: 6 of the 8 answerable questions
 the agent refused are exactly the 6 whose expected page was not in the top 4.
+
+### Limitations
+
+The agent still refuses 8 of the 27 answerable questions, mostly because fixed-size chunks and a
+small embedding model miss the right page. The golden set covers two papers in one field, so the
+numbers do not predict results on other documents.
 
 What the metrics miss: hit@k checks the page, not whether the chunk holds the fact. Keyword
 accuracy is strict about wording. The judge is itself a language model (a different one from the
